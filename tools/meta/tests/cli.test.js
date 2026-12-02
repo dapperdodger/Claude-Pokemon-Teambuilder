@@ -42,14 +42,20 @@ test('an unknown command exits non-zero with an error object', () => {
 // behavior difference tied to the slug, not fixture staleness, so the
 // assertion is updated to match the new format rather than forced back to
 // null.
-test('meta mon returns real usage on the M-C default format', { skip: !ONLINE }, () => {
-  const out = run('mon', 'Raichu');
+// 2026-12-02 (M-C -> M-D rollover): pinned to an explicit
+// --format gen9championsvgc2026regmc. The default format is now M-D, which
+// on rollover day serves Pikalytics' alphabetical filler, and the CLI
+// correctly refuses it ("returned an empty dataset"). These tests check
+// parsing and resolution on a real page, not which regulation is current,
+// so the closed M-C page (complete, stable data) is the right input.
+test('meta mon returns real usage on the M-C format', { skip: !ONLINE }, () => {
+  const out = run('mon', 'Raichu', '--format', 'gen9championsvgc2026regmc');
   assert.equal(typeof out.usage.value, 'number');
   assert.equal(out.usage.reason, null);
 });
 
 test('meta mon on a Mega name reports the stone share', { skip: !ONLINE }, () => {
-  const out = run('mon', 'Staraptor-Mega');
+  const out = run('mon', 'Staraptor-Mega', '--format', 'gen9championsvgc2026regmc');
   assert.equal(out.resolvedFrom, 'Staraptor');
   // megaShare.ofSpecies is an envelope ({value, reason}), not a bare number —
   // Task 8 review changed it for consistency with every other absent-metric field.
@@ -113,8 +119,9 @@ test('meta teams: teamUsage compositions carry win rate and record', { skip: !ON
 
 test('REGRESSION: meta teams surfaces the rollover straddle live, today', { skip: !ONLINE }, () => {
   const out = run('teams', '--top', '5');
-  assert.ok(out.straddle, 'championstournaments is expected to straddle the M-C rollover right now');
-  assert.equal(out.straddle.regulation, 'M-C');
+  // Re-pinned 2026-12-02 to the M-D rollover (window clears ~2026-12-16).
+  assert.ok(out.straddle, 'championstournaments is expected to straddle the M-D rollover right now');
+  assert.equal(out.straddle.regulation, 'M-D');
   assert.ok(out.warnings.some((w) => /straddles the regulation rollover/i.test(w)));
 });
 
@@ -145,7 +152,7 @@ test('rank with no names exits non-zero before any fetch', () => {
 });
 
 test('meta rank resolves a Mega to its base row and errors a misspelling', { skip: !ONLINE }, () => {
-  const out = run('rank', 'Mega Froslass', 'Frosslass');
+  const out = run('rank', 'Mega Froslass', 'Frosslass', '--format', 'gen9championsvgc2026regmc');
   assert.equal(out.rows[0].usageSpecies, 'Froslass');
   assert.equal(out.rows[0].isMega, true);
   assert.match(out.rows[1].error, /Unknown Pokemon/);

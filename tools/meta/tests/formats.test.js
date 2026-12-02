@@ -13,13 +13,24 @@ const fx = (n) => fs.readFileSync(path.join(__dirname, 'fixtures', n), 'utf8');
 // historical page — those assertions are intentionally tied to that exact
 // content and must not move at a rollover. check(), below, is different: it
 // tests AGREEMENT between the live-stamped format code
-// (formats.defaultFormatCode(), which reads reference/regulation.md and now
-// reads M-C) and a fetched page's own declared code. A stub built from the
-// M-B fixture can no longer agree with that stamp, so check()'s tests use
-// this separate, real M-C snapshot (fetched live from
-// https://www.pikalytics.com/ai/pokedex/gen9championsvgc2026regmc on
-// 2026-09-09) instead.
-const fxCurrent = () => fx('ranked-index-mc.md');
+// (formats.defaultFormatCode(), which reads reference/regulation.md) and a
+// fetched page's own declared code, so its stub must serve a snapshot of the
+// CURRENT regulation's index.
+//
+// It is built from ranked-index-mc.md — a real M-C snapshot (fetched live
+// from https://www.pikalytics.com/ai/pokedex/gen9championsvgc2026regmc on
+// 2026-09-09) — with ONLY its format code and "Reg M-X" label rewritten to
+// whatever reference/regulation.md currently stamps. Why not a live snapshot
+// of the new regulation: at a rollover Pikalytics serves alphabetical filler
+// for the new slug, and check() correctly refuses filler, so a fresh snapshot
+// cannot exercise the agreement path. check() tests slug/regulation
+// AGREEMENT, not data content, so real-but-relabelled rows are the right
+// input. Done 2026-12-02 at the M-C -> M-D rollover; with this the check()
+// tests no longer need re-pointing at each rollover.
+const fxCurrent = () =>
+  fx('ranked-index-mc.md')
+    .replace(/gen9championsvgc2026regmc/g, formats.defaultFormatCode())
+    .replace(/Reg M-C/g, `Reg ${formats.activeRegulation()}`);
 
 test('regulationOf reads the regulation out of a format label', () => {
   assert.equal(formats.regulationOf('Pokemon Champions VGC 2026 Reg M-B S3 Ranked Battle Data', 'battledataregmbs3'), 'M-B');

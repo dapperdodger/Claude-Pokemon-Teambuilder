@@ -76,10 +76,11 @@ more informative (see this tool's own `VENDOR_MANIFEST.md` for why).
 `itemChampionsLegal` is a boolean when an item is held, but `null` (not
 `false`) when no item is held at all — "no item" isn't an illegal item,
 it's the absence of one. These reflect real current Champions
-restrictions, not just incomplete vendored data — confirmed via live
-search that e.g. Choice Band, Choice Specs, and Assault Vest are
-genuinely unavailable in Champions right now (not merely missing from
-this tool's data). The calculator still computes a result even when one
+restrictions, not just incomplete vendored data — e.g. Safety Goggles,
+Covert Cloak and Eviolite are genuinely unavailable in Champions as of M-D
+(not merely missing from this tool's data). The pool changes per
+regulation: Choice Band, Choice Specs and Assault Vest were this file's
+examples until M-D made them legal. The calculator still computes a result even when one
 of these is `false` (useful for hypotheticals or testing a future-patch
 item), but a `false` flag means don't treat that build as usable in a
 real current-format recommendation without double-checking.
@@ -296,3 +297,4 @@ especially once terrain/weather/abilities start stacking.
 | 2026-09-07 | Added a Contents list; hook paths updated for the move to `.claude/hooks/`; type-effectiveness pointer now names `node tools/dex/cli.js type` rather than the deleted markdown chart | docs/specs/2026-09-07-repo-reorganization.md |
 | 2026-09-07 | Added `sweep-cli.js` for running many matchups in one invocation (checking one move against N threats was N separate calls, i.e. N agent round-trips). Replaced a dangling `CLAUDE.md rule 3` reference with a named pointer | docs/specs/2026-09-07-workflow-audit.md |
 | 2026-09-08 | Added an explicit Mega-naming note and cross-reference to `pitfalls.md`'s paired entity-convention entry, after documenting the new `tools/meta` CLI (`reference/meta-lookup.md`), which requires the opposite convention (`"Staraptor-Mega"`/bare species) for the same Mega this tool needs as `"Mega Staraptor"` | `tools/meta/megas.js`; `reference/pitfalls.md`'s 2026-09-04 Mega Staraptor case study |
+| 2026-12-02 | M-D rollover: swapped the item-legality example (Choice Band/Specs/Assault Vest, which M-D made legal) for items still `championsLegal: false` under M-D (Safety Goggles, Covert Cloak, Eviolite). | `node tools/dex/cli.js legal --item` against the M-D re-vendor |

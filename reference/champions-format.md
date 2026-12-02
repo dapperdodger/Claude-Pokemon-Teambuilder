@@ -74,13 +74,13 @@ Both checks are required — skipping either produces a wrong recommendation.
 
 **This applies to items and abilities too, not just Pokémon.** Champions
 launched with a deliberately curated, restricted item pool — confirmed this
-session that several historically-standard competitive items (Choice Band,
-Choice Specs, Assault Vest, Safety Goggles, Covert Cloak, Clear Amulet,
-Loaded Dice, Power Herb) are genuinely NOT available right now, not just
-missing from a reference source. The pool grows via regulation updates the
-same way the Pokémon roster does — Life Orb, for example, was added
-specifically in the Regulation M-B item-pool expansion after being
-unavailable in M-A. Before assuming an item or ability is usable:
+session that several historically-standard competitive items (Safety
+Goggles, Covert Cloak, Clear Amulet, Loaded Dice, Power Herb, Eviolite —
+re-checked `championsLegal: false` under M-D on 2026-12-02) are genuinely NOT
+available, not just missing from a reference source. The pool grows via
+regulation updates the same way the Pokémon roster does — Life Orb was added
+in M-B after being unavailable in M-A, and Choice Band, Choice Specs and
+Assault Vest, absent through M-A–M-C, arrived with M-D. Before assuming an item or ability is usable:
 
 1. Does it exist in Champions' current item/ability pool at all?
 2. Don't assume "this was a staple in Scarlet/Violet" or "this is common in
@@ -146,3 +146,4 @@ pointless searching.
 | 2026-09-07 | Created by splitting the format-invariant sections (platform context, Stat Points system, roster-vs-legality discipline) out of `regulation.md`, so a regulation rollover replaces one small per-cycle file instead of editing a large mixed one. No content changed in the moved sections | docs/specs/2026-09-07-workflow-audit.md |
 | 2026-09-07 | Added "What the local vendored data does and does not cover" — in particular that learnsets are absent entirely and must be verified live, which the repo previously implied only in a changelog row | Direct inspection of the vendored `POKEDEX_CHAMPIONS`/`SETDEX_GEN10`/`MOVES_CHAMPIONS` tables this session |
 | 2026-09-07 | Learnsets moved from "does NOT cover" to "It covers" — vendored from smogon/pokemon-showdown's Champions mod behind its own pin. Added the regulation-variance caveat: upstream changed +2019/-353 lines at the M-B boundary, so a stale pin can report a move as legal that the current regulation removed | docs/superpowers/specs/2026-09-07-learnset-vendoring-design.md |
+| 2026-12-02 | M-D rollover: Choice Band, Choice Specs and Assault Vest moved out of the "genuinely NOT available" list (M-D added them; `dex legal --item` now `true`) and recorded as an example of the pool growing. Re-checked the rest of the list under M-D (Safety Goggles, Covert Cloak, Clear Amulet, Loaded Dice, Power Herb — all still `false`) and added Eviolite. | `node tools/dex/cli.js legal --item` against the M-D re-vendor |

@@ -102,14 +102,16 @@ test('lookupPreset: finds a real Garchomp preset with sps/nature/ability/item/mo
 });
 
 test('lookupPreset: throws a clear "no presets at all" error for a Champions-legal Pokemon with none', () => {
-  // Vileplume is Champions-legal (POKEDEX_CHAMPIONS has it, per the
-  // "Regulation M-B additions" list) but was confirmed during design
-  // research to have NO entry in SETDEX_GEN10 - this is expected/normal,
-  // not a bug, and must produce a distinct message from "not Champions-legal."
+  // Grumpig is Champions-legal (POKEDEX_CHAMPIONS has it, per the
+  // "Regulation M-D additions" list) and has NO entry in SETDEX_GEN10 as of
+  // the 2026-12-02 re-vendor - this is expected/normal, not a bug, and must
+  // produce a distinct message from "not Champions-legal." (This used to be
+  // Vileplume, until the M-D setdex refresh gave Vileplume presets. If
+  // Grumpig gains presets too, pick another legal species without any.)
   // NOTE: /i for the same reason as the Miraidon case above - the brief's
   // Step 3 message capitalizes "No" because it starts the sentence, but the
   // brief's Step 1 test text used a lowercase-only regex.
-  assert.throws(() => lookupPreset('Vileplume'), /no presets available for "Vileplume"/i);
+  assert.throws(() => lookupPreset('Grumpig'), /no presets available for "Grumpig"/i);
 });
 
 test('lookupPreset: throws a clear "no such named preset" error for a real species with a different set name', () => {

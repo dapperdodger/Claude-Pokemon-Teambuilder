@@ -98,7 +98,7 @@ test('invariant: the learnset table still covers a meaningful roster', () => {
 // The stem fallback in resolveLearnsetId (tools/dex/dex.js) — matching on
 // `base.split('-')[0]` when the full forme id has no direct entry — has no
 // notion of "should this forme actually share its base's move pool?". It
-// substitutes whatever the stem resolves to, confident or not. Today all 10
+// substitutes whatever the stem resolves to, confident or not. Today all 17
 // species that go through it are genuine shared-learnset formes (cosmetic
 // formes, battle formes, and Megas of formes with no learnset of their own):
 // confirmed by checking each one's real Champions move pool matches its base
@@ -157,6 +157,20 @@ test('invariant: the stem-fallback resolution set matches the checked allowlist'
     'Maushold-Four',
     'Morpeko-Hangry',
     'Palafin-Hero',
+    // Added 2026-12-02 at the M-C -> M-D re-vendor, after a human check:
+    // upstream learnsets.ts has exactly one `tatsugiri` and one
+    // `squawkabilly` entry and no per-forme entries, i.e. Showdown itself
+    // treats these formes as sharing the base move pool. Tatsugiri's three
+    // formes are cosmetic; Mega Tatsugiri is a Mega of a forme with no
+    // learnset of its own; the three non-Green Squawkabilly plumages (new to
+    // the NCP roster in M-D) differ in ability only, not moves.
+    'Mega Tatsugiri',
+    'Squawkabilly-Blue',
+    'Squawkabilly-White',
+    'Squawkabilly-Yellow',
+    'Tatsugiri-Curly',
+    'Tatsugiri-Droopy',
+    'Tatsugiri-Stretchy',
   ].sort();
 
   assert.deepEqual(

@@ -72,6 +72,9 @@ function buildDescription(description) {
     if (description.isFlowerGiftAtk) {
         output += "Flower Gift ";
     }
+    if (description.isflashFireChamps) {
+        output += "Flash Fire Boost ";
+    }
     if (description.meFirst) {
         output += "Me First ";
     }
@@ -597,6 +600,9 @@ function checkSwordShield(pokemon) {
     }
     else if (pokemon.ability === "Dauntless Shield" && (gen !== 9 || pokemon.abilityOn)) {
         pokemon.boosts[DF] = Math.min(6, pokemon.boosts[DF] + 1);
+    }
+    else if (pokemon.ability === "Special Order") {
+        pokemon.boosts[SA] = Math.min(6, pokemon.boosts[SA] + 1);
     }
 }
 
@@ -1670,11 +1676,16 @@ function calcBPMods(attacker, defender, field, move, description, ateIzeBoosted,
     //g. 1.5x Abilities (Technician, Flare Boost, Toxic Boost, Strong Jaw, Mega Launcher, Steely Spirit)
     if ((attacker.ability === "Technician" && tempBP <= 60) ||
         (attacker.ability === "Flare Boost" && attacker.status === "Burned" && move.category === "Special") ||
-        (attacker.ability === "Toxic Boost" && (attacker.status === "Poisoned" || attacker.status === "Badly Poisoned") && move.category === "Physical") ||
+        (attacker.ability === "Toxic Boost" && (attacker.status === "Poisoned" || attacker.status === "Badly Poisoned") && move.category === "Physical" && gen < 10) ||
         (attacker.ability === "Mega Launcher" && move.isPulse) ||
         (attacker.ability === "Strong Jaw" && move.isBite) ||
         (attacker.ability === "Steely Spirit" && move.type === "Steel")) {
         bpMods.push(0x1800);
+        description.attackerAbility = attacker.ability;
+    }
+    //g.i. 2x Abilities (Toxic Boost Champions)
+    if (attacker.ability === "Toxic Boost" && (attacker.status === "Poisoned" || attacker.status === "Badly Poisoned") && move.category === "Physical" && gen == 10) {
+        bpMods.push(0x2000);
         description.attackerAbility = attacker.ability;
     }
 
@@ -1873,6 +1884,9 @@ function calcAttack(move, attacker, defender, description, isCritical, defAbilit
         attack = attackSource.rawStats[attackStat];
         description.defenderAbility = defAbility;
         description.attackBoost = attackSource.boosts[attackStat];
+        if (isMidMoveAtkBoost) {
+            attacker.boosts[attackStat] -= (1 * isContrary);
+        }
     }
     else if (isMidMoveAtkBoost) {
         description.attackBoost = attacker.boosts[attackStat];
@@ -1945,6 +1959,11 @@ function calcAtMods(move, attacker, defAbility, description, field) {
         description.isFlowerGiftAtk = true;
         description.weather = field.weather;
     }
+    //d.i. Flash Fire (Champions)
+    if (gen == 10 && field.isflashFireChamps && !(attacker.ability === "Flash Fire" && attacker.abilityOn) && move.type === "Fire") {
+        atMods.push(0x1800);
+        description.isflashFireChamps = true;
+    }
     //d. 1.5x Offensive Abilities
     if ((attacker.ability === "Guts" && attacker.status !== "Healthy" && move.category === "Physical")
         || (attacker.ability === "Overgrow" && attacker.curHP <= attacker.maxHP / 3 && move.type === "Grass")
@@ -2000,7 +2019,7 @@ function calcAtMods(move, attacker, defAbility, description, field) {
     //i. 2.0x Items
     if ((attacker.item === "Thick Club" && (attacker.name === "Cubone" || attacker.name === "Marowak" || attacker.name === "Marowak-Alola") && move.category === "Physical") ||
         (attacker.item === "Deep Sea Tooth" && attacker.name === "Clamperl" && move.category === "Special") ||
-        (attacker.item === "Light Ball" && (attacker.name === "Pikachu" || attacker.name === "Pikachu-Gmax"))) {
+        (attacker.item === "Light Ball" && attacker.name.includes('Pikachu'))) {
         atMods.push(0x2000);
         description.attackerItem = attacker.item;
     } //j. 1.5x Items
@@ -2275,9 +2294,11 @@ function calcGeneralMods(baseDamage, move, attacker, defender, defAbility, field
             damage[i] = Math.floor(Math.floor(damage[i] * 70) / 100);
         }
         //l. Min Damage Check
-        damage[i] = Math.max(1, damage[i]);
+        if (gen <= 9) {
+            damage[i] = Math.max(1, damage[i]);
+        }
         //m. Max Damage Check
-        if (damage[i] > 65535) {
+        if (gen <= 9 && damage[i] > 65535 && !turnOffOverflow) {
             damage[i] %= 65536;
             reSortDamage = true;
         }

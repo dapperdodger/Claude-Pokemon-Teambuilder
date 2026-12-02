@@ -2,6 +2,18 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { findMinimalBulkSpread, rankSpreadsByOverallSurvival, maximizeGenericBulk, categoryOf } = require('../optimize-bulk');
 
+// Inlined 2026-12-02: the M-D re-vendor of setdex_ncp-g10.js dropped the
+// "Black Glasses Offense" Kingambit preset these tests were pinned to. These
+// are its exact values at the previous pin (NCP commit 1369b359), so every
+// expected number below is unchanged. No ability field, same as the preset
+// (it used the dex default).
+const KINGAMBIT_BLACK_GLASSES = {
+  species: 'Kingambit',
+  item: 'Black Glasses',
+  nature: 'Adamant',
+  sp: { hp: 32, at: 32, df: 0, sa: 0, sd: 2, sp: 0 },
+};
+
 test('categoryOf returns the real move category', () => {
   assert.equal(categoryOf('Kowtow Cleave'), 'Physical');
   assert.equal(categoryOf('Heat Wave'), 'Special');
@@ -19,7 +31,7 @@ test('Aegislash-Shield vs real Black-Glasses Kingambit Kowtow Cleave: true minim
     fixedSp: { sd: 2 },
     budget: 34,
     threats: [
-      { attacker: { species: 'Kingambit', preset: 'Black Glasses Offense' }, move: { name: 'Kowtow Cleave' } },
+      { attacker: KINGAMBIT_BLACK_GLASSES, move: { name: 'Kowtow Cleave' } },
     ],
   });
 
@@ -53,7 +65,7 @@ test('joint physical + special threats searches both Def and SpD together', () =
     budget: 34,
     threats: [
       { attacker: { species: 'Garchomp', preset: 'Max Speed LOrb' }, move: { name: 'Rock Slide' } },
-      { attacker: { species: 'Kingambit', preset: 'Black Glasses Offense' }, move: { name: 'Kowtow Cleave' } },
+      { attacker: KINGAMBIT_BLACK_GLASSES, move: { name: 'Kowtow Cleave' } },
     ],
   });
 
@@ -192,7 +204,7 @@ test('rankSpreadsByOverallSurvival correctly weights the scoring formula (weight
     defender: { species: 'Klefki', ability: 'Prankster', nature: 'Bold' },
     budget: 17,
     threats: [
-      { attacker: { species: 'Kingambit', preset: 'Black Glasses Offense' }, move: { name: 'Kowtow Cleave' }, weight: 100 },
+      { attacker: KINGAMBIT_BLACK_GLASSES, move: { name: 'Kowtow Cleave' }, weight: 100 },
       { attacker: { species: 'Sylveon', preset: 'Fairy Feather Offense' }, move: { name: 'Moonblast' }, weight: 1 },
     ],
   });
@@ -218,7 +230,7 @@ test('rankSpreadsByOverallSurvival: a real, verified shift in the winning spread
       defender: { species: 'Klefki', ability: 'Prankster', nature: 'Bold' },
       budget: 17,
       threats: [
-        { attacker: { species: 'Kingambit', preset: 'Black Glasses Offense' }, move: { name: 'Kowtow Cleave' }, weight: weightKowtow },
+        { attacker: KINGAMBIT_BLACK_GLASSES, move: { name: 'Kowtow Cleave' }, weight: weightKowtow },
         { attacker: { species: 'Sylveon', preset: 'Fairy Feather Offense' }, move: { name: 'Moonblast' }, weight: 1 },
       ],
     });

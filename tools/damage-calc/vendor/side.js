@@ -1,9 +1,9 @@
 // Verbatim extract of the `Side` function from
-// https://github.com/nerd-of-now/NCP-VGC-Damage-Calculator/blob/1369b359b85f0a6343df006acde92cc4a7d07805/script_res/ap_calc.js
-// (source lines 2164-2198 at that commit). Extracted (not rewritten) because
+// https://github.com/nerd-of-now/NCP-VGC-Damage-Calculator/blob/9980a1a205a6ccee9b5c99fcae9e4bcc60641ad9/script_res/ap_calc.js
+// (source lines 2202-2237 at that commit). Extracted (not rewritten) because
 // the rest of ap_calc.js has top-level DOM/jQuery side effects that throw
 // outside a browser; this one function has none.
-module.exports.Side = function Side(format, terrain, weather, isGravity, isSR, spikes, isReflect, isLightScreen, isForesight, isHelpingHand, isFriendGuard, isBattery, isProtect, isPowerSpot, isSteelySpirit, isNeutralizingGas, isGmaxField, isFlowerGiftSpD, isFlowerGiftAtk, isTailwind, isSaltCure, isAuroraVeil, isSwamp, isSeaFire, isRedItem, isBlueItem, isCharge, isLeechSeed, isIngrain, isCurse, isBinding, isAquaRing, isNightmare) {
+module.exports.Side = function Side(format, terrain, weather, isGravity, isSR, spikes, isReflect, isLightScreen, isForesight, isHelpingHand, isFriendGuard, isBattery, isProtect, isPowerSpot, isSteelySpirit, isNeutralizingGas, isGmaxField, isFlowerGiftSpD, isFlowerGiftAtk, isTailwind, isSaltCure, isAuroraVeil, isSwamp, isSeaFire, isRedItem, isBlueItem, isCharge, isLeechSeed, isIngrain, isCurse, isBinding, isAquaRing, isNightmare, isFlashFireChamps) {
     this.format = format;
     this.terrain = terrain;
     this.weather = weather;
@@ -37,4 +37,5 @@ module.exports.Side = function Side(format, terrain, weather, isGravity, isSR, s
     this.isBinding = isBinding;
     this.isAquaRing = isAquaRing;
     this.isNightmare = isNightmare;
+    this.isFlashFireChamps = isFlashFireChamps;
 };

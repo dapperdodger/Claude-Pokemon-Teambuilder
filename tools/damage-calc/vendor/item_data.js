@@ -494,6 +494,9 @@ var ITEMS_CHAMPIONS = [
     //Regulation M-C additions
     'Leek', 'Rocky Helmet', 'Air Balloon', 'Red Card', 'Binding Band', 'Eject Button', 'Normal Gem', 'Salamencite', 'Terrain Extender',
     'Electric Seed', 'Psychic Seed', 'Misty Seed', 'Grassy Seed', 'Absolite Z', 'Garchompite Z', 'Lucarionite Z', 'Golisopite', 'Baxcalibrite',
+    //Regulation M-D additions
+    'Choice Band', 'Toxic Orb', 'Flame Orb', 'Choice Specs', 'Weakness Policy', 'Assault Vest', 'Latiasite', 'Latiosite', 'Adrenaline Orb', 'Mirror Herb',
+    'Heatranite', 'Tatsugirinite',
 ];
 
 function getItemBoostType(item) {
@@ -873,7 +876,7 @@ var MEGA_STONE_USER_LOOKUP = {
     'Magearnite': 'Magearna',
     'Scovillainite': 'Scovillain',
     'Baxcalibrite': 'Baxcalibur',
-    'Tatsugirinite': 'Tatsugiri',
+    'Tatsugirinite': ['Tatsugiri-Curly', 'Tatsugiri-Droopy', 'Tatsugiri-Stretchy', 'Tatsugiri'],
     'Glimmoranite': 'Glimmora',
 };
 
@@ -881,7 +884,7 @@ function canMega(item, species) {
     return item in MEGA_STONE_USER_LOOKUP && MEGA_STONE_USER_LOOKUP[item].includes(species);
 }
 
-var SIGNATURE_Z_MOVE_LOOKUP = {
+const SIGNATURE_Z_MOVE_LOOKUP = {
     'Pikanium Z': { 'user': 'Pikachu', 'move': 'Volt Tackle', 'zMove': 'Catastropika' },
     'Decidium Z': { 'user': 'Decidueye', 'move': 'Spirit Shackle', 'zMove': 'Sinister Arrow Raid' },
     'Incinium Z': { 'user': 'Incineroar', 'move': 'Darkest Lariat', 'zMove': 'Malicious Moonsault' },
@@ -892,7 +895,8 @@ var SIGNATURE_Z_MOVE_LOOKUP = {
     'Snorlium Z': { 'user': 'Snorlax', 'move': 'Giga Impact', 'zMove': 'Pulverizing Pancake' },
     'Eevium Z': { 'user': 'Eevee', 'move': 'Last Resort', 'zMove': 'Extreme Evoboost' },
     'Mewnium Z': { 'user': 'Mew', 'move': 'Psychic', 'zMove': 'Genesis Supernova' },
-    'Pikashunium Z': { 'user': 'Pikachu', 'move': 'Thunderbolt', 'zMove': '10,000,000 Volt Thunderbolt' },
+    //'Pikashunium Z': { 'user': 'Pikachu', 'move': 'Thunderbolt', 'zMove': '10,000,000 Volt Thunderbolt' },
+    'Pikashunium Z': { 'user': 'Pikachu-Cap', 'move': 'Thunderbolt', 'zMove': '10,000,000 Volt Thunderbolt' },
     'Solganium Z': { 'user': ['Solgaleo', 'Necrozma-Dusk-Mane'], 'move': 'Sunsteel Strike', 'zMove': 'Searing Sunraze Smash' },
     'Lunalium Z': { 'user': ['Lunala', 'Necrozma-Dawn-Wings'], 'move': 'Moongeist Beam', 'zMove': 'Menacing Moonraze Maelstrom' },
     'Ultranecrozium Z': { 'user': 'Ultra Necrozma', 'move': 'Photon Geyser', 'zMove': 'Light That Burns the Sky' },
@@ -1014,7 +1018,7 @@ var LOCK_ITEM_LOOKUP = {
 };
 
 function cantRemoveItem(defItem, defSpecies, terrain) {
-    return defItem === null || defItem === "" || defItem.indexOf("ium Z") !== -1
+    return defItem === null || defItem === "" || defItem.indexOf("ium Z") !== -1 || canMega(defItem, defSpecies)
         || LOCK_ITEM_LOOKUP[defSpecies] === defItem
         || (defSpecies === "Arceus" && defItem.indexOf(" Plate") !== -1)
         || (defSpecies === "Genesect" && defItem.indexOf(" Drive") !== -1)

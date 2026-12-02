@@ -257,11 +257,11 @@ here — see that file rather than re-deriving the budget in this one.)*
 
 | Item class | Best on | Watch out for |
 |---|---|---|
-| Choice items — Choice Scarf, Choice Band, Choice Specs[^1] | A Pokémon that wants the guarantee of ×1.5 Speed (Scarf) or ×1.5 damage (Band on physical, Specs on special) and is fine committing to one move per switch-in; spread moves pair well since the lock-in cost doesn't change with the number of targets. | Locked into the first move used until switching out. **A Choice item should not also carry Protect** — Protect used once locks the holder into Protect for the rest of its time on the field, which is usually a worse trade than the flexibility Protect exists to buy in the first place. **Choice Band and Choice Specs** *(not in the Champions pool as of M-C, verified 2026-09-09 — guidance holds for when they return)* **— only Choice Scarf is currently legal**; see footnote. |
+| Choice items — Choice Scarf, Choice Band, Choice Specs[^1] | A Pokémon that wants the guarantee of ×1.5 Speed (Scarf) or ×1.5 damage (Band on physical, Specs on special) and is fine committing to one move per switch-in; spread moves pair well since the lock-in cost doesn't change with the number of targets. | Locked into the first move used until switching out. **A Choice item should not also carry Protect** — Protect used once locks the holder into Protect for the rest of its time on the field, which is usually a worse trade than the flexibility Protect exists to buy in the first place. |
 | Life Orb | A Pokémon that wants every attack boosted rather than one item-matched type. | Recoil adds up over a game; **some abilities ignore it** (Magic Guard is the standard example) — the exact interaction is not yet documented anywhere in this repo (`reference/mechanics.md` was checked directly and holds no Magic Guard content); verify live before assuming a given holder takes the recoil. |
 | Type-boosting items — Mystic Water, Charcoal, and the rest of the family (all verified Champions-legal) | A Pokémon running several moves of one type — the source's own example is Aqua Jet (40 BP, priority) and Wave Crash (120 BP) on the same Water attacker, both verified — or one that mostly clicks a single move, such as Torkoal running Charcoal for its own signature Eruption (150 BP spread Fire; Torkoal's learnset was re-verified for this file). | Narrower than Life Orb — it does nothing for a move of any other type, so it is a weaker pick on a Pokémon whose moveset is genuinely mixed-type. |
 | Focus Sash | A frail Pokémon whose whole job is surviving to take exactly one action. | It is a one-action item, not a one-turn-of-safety item — the gap between those two is real and situational. Multi-hit-move mechanics: `reference/mechanics.md`'s Item mechanics section. Double-targeting risk: `reference/methodology.md`'s Focus-Sash-support case. Don't re-derive either here. |
-| **Assault Vest** *(not in the Champions pool as of M-C, verified 2026-09-09 — guidance holds for when it returns)* | The source lists it alongside Focus Sash under "Defensive items" damage reduction: a bulky Pokémon that plans to just absorb hits and doesn't need a status move on the turns it's doing so. | **Cannot run status moves at all** while holding it — the source's own caveat, and a hard one: a set that also wants Will-O-Wisp, Thunder Wave, Taunt, or a screen has picked an item that forecloses that plan entirely, not merely discourages it. |
+| Assault Vest | The source lists it alongside Focus Sash under "Defensive items" damage reduction: a bulky Pokémon that plans to just absorb hits and doesn't need a status move on the turns it's doing so. | **Cannot run status moves at all** while holding it — the source's own caveat, and a hard one: a set that also wants Will-O-Wisp, Thunder Wave, Taunt, or a screen has picked an item that forecloses that plan entirely, not merely discourages it. |
 | Super-effective-reducing berries — Chople, Occa, Shuca, and the rest of the family (all verified Champions-legal) | A Pokémon with one predictable, high-value weakness it expects to be attacked into. | Consumed on the first qualifying hit, and only helps against the one type it's keyed to — guessing the wrong type wastes the slot entirely, and it does nothing against any other attack. |
 | Terrain seeds — Electric Seed, Grassy Seed, Misty Seed, Psychic Seed | The source lists this class as "Seeds (activate on terrain)" under Defensive-items damage reduction: a Pokémon on a team that is already committed to setting the matching terrain. | Each seed answers only its own terrain — an Electric Seed does nothing without Electric Terrain up, and so on for the other three. The exact stat boost and trigger timing aren't detailed in the source or documented elsewhere in this repo yet; verify live before building a set around a specific seed. All four returned to the Champions item pool with Regulation M-C (re-verified 2026-09-09 via `dex legal --item`), having previously been absent in M-B. |
 | Sitrus Berry | See the Sitrus-vs-Leftovers comparison below. | One-time use, and only triggers once the holder is already below half HP — it does not prevent the hit that brought it there. |
@@ -269,36 +269,21 @@ here — see that file rather than re-deriving the budget in this one.)*
 
 [^1]: The source's "Choice items" bullet describes the class generically as
 "1.5x damage or speed, but stuck in move" — generic VGC has all three members
-(Band, Specs, Scarf). **The sweep found only Choice Scarf currently in the
-Champions item pool; Choice Band and Choice Specs both came back
-`championsLegal: false`** (originally verified 2026-09-09 under M-B;
-re-verified 2026-09-09 again after the M-B → M-C rollover via `dex legal
---item` against the freshly re-vendored item list — same verdict, both still
-absent). This is not a vendoring gap in the sense a missing species is — the
-tool's own note is explicit that a `false` here means genuinely unavailable
-right now, not merely un-vendored — but the pool is per-regulation and
-reverts, so re-check again at the next rollover rather than trusting this
-past M-C. **Practically: in current Champions, a legal Choice item means
-Choice Scarf specifically** — the ×1.5 *damage* half of the source's
-description (Band, Specs) is currently unavailable, not gone; their row
-above keeps their full guidance for when the pool includes them again.
+(Band, Specs, Scarf), and as of M-D so does Champions: all three return
+`championsLegal: true` (`dex legal --item`, re-verified 2026-12-02 against
+the M-D re-vendor). Choice Scarf has been legal throughout; Choice Band and
+Choice Specs were absent from the pool through M-A–M-C and arrived with M-D.
 
-**One item class the source names is currently unavailable in its
-entirety, and is marked as such directly in the table above rather than
-excluded from it:**
-
-- **Assault Vest** — the source lists it under "Defensive items" alongside
-  Focus Sash, explicitly noting it "cannot run status moves." Originally
-  verified 2026-09-09 under M-B via `dex legal --item "Assault Vest"`:
-  `championsLegal: false`; re-verified 2026-09-09 again after the M-B → M-C
-  rollover against the freshly re-vendored item list — same verdict, still
-  absent. It is absent from the vendored Champions item pool entirely, not
-  merely missing a vendoring update — the same tool call that confirmed
-  Focus Sash, Life Orb, Leftovers and Sitrus Berry are all legal returned
-  `false` specifically for this one item. Its row above is not cut for
-  that: the guidance about what it does for a role is evergreen even though
-  the item itself is sitting out this regulation too. Re-check again at the
-  next rollover.
+**Choice Band, Choice Specs and Assault Vest are back.** All three were
+marked unavailable here through M-C (Assault Vest under the source's
+"Defensive items", alongside Focus Sash). Regulation M-D added all three to
+the item pool — re-verified `championsLegal: true` on 2026-12-02 via `dex
+legal --item` against the freshly re-vendored data — so their rows above no
+longer carry an availability mark and read as ordinary, currently-legal
+items. Same case as the terrain seeds below: the guidance survived intact and
+needed no rewriting. Team files built under M-A–M-C were built without these
+items; a pick made then "because no Assault Vest/Choice Band" may deserve a
+second look now.
 
 **Terrain seeds are back.** The other item class marked unavailable in this
 file's earlier verification (Electric Seed, Grassy Seed, Misty Seed, Psychic
@@ -400,21 +385,17 @@ legality, and `learnset --move` for the one move-on-species claim this file
 makes (Torkoal / Eruption). The one species named, Torkoal, was independently
 confirmed present in the Champions roster via `dex mon`.
 
-**Names the sweep marked unavailable rather than legal, and where they
-appear:** Choice Band, Choice Specs, Assault Vest, Electric Seed, Grassy
-Seed, Misty Seed and Psychic Seed are all real items the source names or
-implies that are **not** in the Champions item pool as of Regulation M-B,
-verified 2026-09-09 — see the Items-by-role table and footnotes above for
-each one's full guidance and its availability mark. None of these are
-missing-from-vendor cases the way an unreleased species would be; the tool's
-own item-legality note is explicit that a `false` here means genuinely
-unavailable now. **None of the seven were removed from this file** — the
-user correction behind this round's edit is explicit that current
-unavailability is not a reason to lose evergreen guidance, since the item
-pool is regulation-specific and these items can become legal again with no
-warning beyond the regulation notes. Re-run the checks after the M-C
-re-vendor rather than assuming any availability mark holds past the
-regulation this file names.
+**Names the sweep once marked unavailable, and what became of them:**
+Choice Band, Choice Specs, Assault Vest, Electric Seed, Grassy Seed, Misty
+Seed and Psychic Seed are all real items the source names or implies that
+were **not** in the Champions item pool when this file was first verified
+(M-B, 2026-09-09). **None of the seven were removed from this file** — the
+item pool is regulation-specific, and every one of them has since come back:
+the four seeds with M-C, and Choice Band, Choice Specs and Assault Vest with
+M-D (re-verified `championsLegal: true` on 2026-12-02). All seven now read as
+ordinary legal items in the table above. Re-run `legal --item` at each
+rollover rather than assuming any item's availability holds past the
+regulation it was checked under.
 
 ## Changelog
 
@@ -428,3 +409,4 @@ regulation this file names.
 | 2026-09-09 | Task 16 (routing/wiring): fixed the Life Orb row's false pointer — it claimed `reference/mechanics.md` "owns ability interactions" for Magic Guard; verified via `grep -in "magic guard" reference/mechanics.md` that it holds none, and reworded to the same "not yet documented anywhere in this repo, verify live" treatment already used for screens/Intimidate/Friend Guard/Multiscale (fix round 1 above), rather than leaving a dangling pointer to an empty section. Added a lockstep note under the base-power floor recording that `vgc-team-building` and `vgc-team-refining` both restate the ≥80 BP number inline (by design, for skill-time action) and must be updated together with this file if the floor changes. No BP value, item verdict, or ability verdict was changed | `.superpowers/sdd/2026-09-08-teambuilding-philosophy/task-16-brief.md`; `dex legal --ability "Magic Guard"` confirmed it as a real legal Champions ability before naming it as the standard example |
 | 2026-09-09 | Framing correction (user instruction, two parts). First: "*(generic VGC — not Champions-verified)* still sounds too negative... The source notes were for general VGC, they weren't ever supposed to be extremely narrowed down to Champions." Removed all 6 instances of the `*(generic VGC — not Champions-verified)*` marker (2 in the definition block, 4 on individual claims: role-before-moveset-before-spread ordering, "the best defense is a strong offense," the +2-setup-pays-for-its-turn rule, and "you do not need a super-effective answer to everything") without touching the claims themselves. Replaced the removed **Scope** axis with a preamble stating the file applies to Champions unless a note says otherwise. Second instruction: "these champions specific exceptions should be reevaluated on regulation change to see if it's still true." Collapsed **Scope** and **Availability** into one **Champions departure** axis, generalised to cover item-pool, roster, *and* learnset departures — the existing pool-absence instances (Choice Band, Choice Specs, Assault Vest, the four terrain seeds in the Items-by-role table) keep their exact prior wording; a learnset-departure marker shape was added to the definition alongside them. Stated the re-check obligation directly in the axis definition (this file's separate "Standing note — re-check after every rollover" under Items by role is unchanged and still applies). `npm test` — 356/356, unchanged. | User correction: over-marking of ordinary general-VGC provenance, and a request that Champions-departure marks be pinned to and re-checked at each regulation |
 | 2026-09-09 | Missing-changelog fix: the prior commit (measuring screens/Friend Guard/Multiscale/stat-stages in `reference/mechanics.md`) rewrote this file's "Damage reduction that is not an item" section intro to point at that new `mechanics.md` section instead of stating the mechanics were "not yet documented anywhere in this repo" — a real content change that landed with no row here, because that task's brief scoped it out of touching this file further. That scope was too tight for a file that logs pointer fixes this small (see the 2026-09-09 "Task 16" row above, which corrected the same kind of dangling-pointer claim for the Life Orb/Magic Guard row). Recorded now: the section's "undocumented" claim became false once the measurements landed; it points at `mechanics.md#damage-reduction-screens-friend-guard-multiscale-and-stat-stages` instead. The Life Orb row's Magic Guard wording is untouched and still correct — Magic Guard blocks Life Orb recoil, which is self-damage the calculator does not model (verified: Life Orb 116-138 → 151-179; `--attacker-ability "Magic Guard"` changes nothing, since the calc only reports damage dealt to the defender), so that one genuinely cannot be settled with this tool and stays as its own documented gap. `npm test` — 371/371, unchanged. | `reference/mechanics.md`'s 2026-09-09 changelog row ("Added 'Damage reduction...' section"); this file's own "Damage reduction that is not an item" section, read directly |
+| 2026-12-02 | M-C → M-D rollover, `vgc-regulation-transition` step 5e. Re-ran `dex legal --item` against the M-D re-vendor on every item this file marked unavailable: Choice Band, Choice Specs and Assault Vest all now `championsLegal: true` (added to the pool by M-D). Removed their three availability markers, rewrote footnote 1 and replaced the "one item class currently unavailable" (Assault Vest) block with a "they're back" note, same pattern as the terrain-seed return at M-C. No guidance text was changed. Choice Scarf re-confirmed legal. | `node tools/dex/cli.js legal --item` against the M-D re-vendor; pokemon.com / Bulbagarden M-D announcements |

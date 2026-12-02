@@ -153,8 +153,11 @@ test('a missing isPriority flag is reported as unknown, never as "no priority"',
 });
 
 test('item legality reflects the real curated Champions pool', () => {
-  // Choice Band is genuinely unavailable in Champions, not a data gap.
-  assert.equal(dex.legal('item', 'Choice Band').championsLegal, false);
+  // Eviolite is genuinely unavailable in Champions as of M-D, not a data gap.
+  // (This used to be Choice Band, which M-D added to the pool — re-pick if
+  // Eviolite is ever added.)
+  assert.equal(dex.legal('item', 'Eviolite').championsLegal, false);
+  assert.equal(dex.legal('item', 'Choice Band').championsLegal, true);
   assert.equal(dex.legal('item', 'Life Orb').championsLegal, true);
 });
 

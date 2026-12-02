@@ -103,14 +103,15 @@ test('runDamageCalc: explicit fields override a preset\'s defaults', () => {
 });
 
 test('runDamageCalc: itemChampionsLegal correctly flags a confirmed-unavailable item as false, a confirmed-available one as true', () => {
-  // Choice Specs is confirmed NOT currently available in Pokemon Champions
-  // (verified this session via live search, cross-checked against
-  // ITEMS_CHAMPIONS) - used here deliberately as a NEGATIVE test case for
-  // the legality flag, not as an example of a usable build. Life Orb is
-  // confirmed available (added in the Regulation M-B item-pool expansion).
+  // Eviolite is NOT in the Champions item pool as of the M-D re-vendor
+  // (2026-12-02, ITEMS_CHAMPIONS) - used here deliberately as a NEGATIVE
+  // test case for the legality flag, not as an example of a usable build.
+  // This used to be Choice Specs, until M-D added it to the pool; the item
+  // pool grows every regulation, so re-pick if Eviolite is ever added.
+  // Life Orb is confirmed available (added in the Regulation M-B expansion).
   const result = runDamageCalc({
     attacker: {
-      species: 'Gholdengo', ability: 'Good as Gold', item: 'Choice Specs', nature: 'Modest',
+      species: 'Gholdengo', ability: 'Good as Gold', item: 'Eviolite', nature: 'Modest',
       sp: { hp: 0, at: 0, df: 0, sa: 32, sd: 0, sp: 0 },
     },
     defender: {
