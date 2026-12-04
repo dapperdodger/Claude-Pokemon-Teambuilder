@@ -301,3 +301,41 @@ test('maximizeGenericBulk requires no attacker/move data at all — just base st
   assert.equal(result.best.total, 4);
   assert.ok(result.best.HP > 0 && result.best.Def > 0 && result.best.SpD > 0);
 });
+
+test('maximizeGenericBulk applies Assault Vest (1.5x SpD), so Rillaboom AV shifts SP out of SpD and into HP', () => {
+  // Regression: generic mode used to read only base stats + nature, so
+  // --defender-item was accepted and silently ignored. For Rillaboom with
+  // 25 Atk / 9 Spe fixed, the no-item optimum is 20 HP / 0 Def / 12 SpD;
+  // with the vest's 1.5x on SpD (the engine's 0x1800 dfMod), SpD SP is worth
+  // far less and the optimum moves to 28 / 2 / 2 (hand-checked this session).
+  const base = { species: 'Rillaboom', nature: 'Adamant' };
+  const args = { fixedSp: { at: 25, sp: 9 }, budget: 32 };
+
+  const noItem = maximizeGenericBulk({ defender: base, ...args });
+  assert.deepEqual([noItem.best.hp, noItem.best.df, noItem.best.sd], [20, 0, 12]);
+
+  const av = maximizeGenericBulk({ defender: { ...base, item: 'Assault Vest' }, ...args });
+  assert.deepEqual([av.best.hp, av.best.df, av.best.sd], [28, 2, 2]);
+  assert.equal(av.best.SpD, 92, 'SpD stays the raw stat');
+  assert.equal(av.best.effectiveSpD, 138, 'effectiveSpD carries the vest');
+  assert.equal(av.itemModifier.item, 'Assault Vest');
+});
+
+test('maximizeGenericBulk reports, rather than hides, an item with no modelled defensive effect', () => {
+  const base = { species: 'Rillaboom', nature: 'Adamant' };
+  const args = { fixedSp: { at: 25, sp: 9 }, budget: 32 };
+  const lefties = maximizeGenericBulk({ defender: { ...base, item: 'Leftovers' }, ...args });
+  assert.deepEqual([lefties.best.hp, lefties.best.df, lefties.best.sd], [20, 0, 12]);
+  assert.equal(lefties.itemModifier.applied, false);
+  assert.match(lefties.itemModifier.note, /no defensive stat modifier/i);
+});
+
+test('maximizeGenericBulk applies Eviolite only to a species that can still evolve', () => {
+  const rilla = maximizeGenericBulk({
+    defender: { species: 'Rillaboom', nature: 'Adamant', item: 'Eviolite' },
+    fixedSp: { at: 25, sp: 9 },
+    budget: 32,
+  });
+  assert.equal(rilla.itemModifier.applied, false);
+  assert.match(rilla.itemModifier.note, /cannot evolve/i);
+});

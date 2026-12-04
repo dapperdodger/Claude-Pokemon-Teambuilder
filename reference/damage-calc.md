@@ -217,7 +217,17 @@ node tools/damage-calc/optimize-bulk-cli.js --mode generic \
   --defender "Aegislash-Shield" --defender-nature "Impish" \
   --defender-fixed-sp "sd:2" --budget 34
 # optional: --physical-weight N --special-weight N (default 1 each)
+# optional: --defender-item "Assault Vest" (see below)
 ```
+
+`--defender-item` is applied for items that multiply a defensive stat:
+Assault Vest (1.5x SpD) and Eviolite (1.5x Def and SpD, only on a species
+that can still evolve). Each winner then carries `effectiveDef`/
+`effectiveSpD` next to the raw stats. The result's `itemModifier` says
+whether the item took effect. Any other item comes back with
+`applied: false` and a note, never silently. `--defender-ability` is still
+**ignored** in this mode, so Fur Coat, Marvel Scale and the like do not
+count.
 
 Returns `{ winners: [...], best: {...} }` with the real HP/Def/SpD stat
 values for whichever split minimizes the continuous danger estimate.
@@ -298,3 +308,4 @@ especially once terrain/weather/abilities start stacking.
 | 2026-09-07 | Added `sweep-cli.js` for running many matchups in one invocation (checking one move against N threats was N separate calls, i.e. N agent round-trips). Replaced a dangling `CLAUDE.md rule 3` reference with a named pointer | docs/specs/2026-09-07-workflow-audit.md |
 | 2026-09-08 | Added an explicit Mega-naming note and cross-reference to `pitfalls.md`'s paired entity-convention entry, after documenting the new `tools/meta` CLI (`reference/meta-lookup.md`), which requires the opposite convention (`"Staraptor-Mega"`/bare species) for the same Mega this tool needs as `"Mega Staraptor"` | `tools/meta/megas.js`; `reference/pitfalls.md`'s 2026-09-04 Mega Staraptor case study |
 | 2026-12-02 | M-D rollover: swapped the item-legality example (Choice Band/Specs/Assault Vest, which M-D made legal) for items still `championsLegal: false` under M-D (Safety Goggles, Covert Cloak, Eviolite). | `node tools/dex/cli.js legal --item` against the M-D re-vendor |
+| 2026-12-04 | `--mode generic` now applies `--defender-item`. It used to read only base stats and alignment, so the flag was accepted and silently ignored: Assault Vest Rillaboom (25 Atk / 9 Spe) came back as 20 HP / 0 Def / 12 SpD, the no-item answer, when the vest-adjusted optimum is 28 / 2 / 2. Assault Vest and Eviolite are now modelled with the engine's 0x1800 dfMod, and the result reports `itemModifier` so an unmodelled item is visible rather than hidden. Abilities are still ignored in this mode | Caught while answering an Assault Vest Rillaboom spread question this session; regression tests in `tools/damage-calc/tests/optimize-bulk.test.js` |

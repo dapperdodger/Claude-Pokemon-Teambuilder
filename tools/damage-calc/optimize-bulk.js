@@ -310,6 +310,36 @@ function rankSpreadsByOverallSurvival({ defender, fixedSp = {}, budget, threats,
   return { totalThreats: threats.length, totalWeight, winners, searchDf, searchSd };
 }
 
+// Held items that multiply a defensive stat. Mirrors the vendored engine's
+// calcDefMods "1.5x Items" branch (damage_MASTER.js, a 0x1800 dfMod). Generic
+// mode never calls the engine, so it applies these itself; before this table
+// existed, --defender-item was accepted here and silently ignored. Soul Dew
+// is gen<=6 only in the engine, so it is not listed.
+const DEFENSIVE_ITEM_MODS = {
+  'Assault Vest': { sd: 0x1800 },
+  Eviolite: { df: 0x1800, sd: 0x1800, requiresCanEvolve: true },
+};
+const NO_MOD = 0x1000;
+
+function resolveItemModifier(item, species) {
+  if (!item) return { item: null, applied: false, df: NO_MOD, sd: NO_MOD };
+  const mod = DEFENSIVE_ITEM_MODS[item];
+  if (!mod) {
+    return { item, applied: false, df: NO_MOD, sd: NO_MOD, note: `${item} has no defensive stat modifier modelled in generic mode` };
+  }
+  if (mod.requiresCanEvolve) {
+    const entry = getVendor().POKEDEX_CHAMPIONS[species.name];
+    if (!entry || !entry.canEvolve) {
+      return { item, applied: false, df: NO_MOD, sd: NO_MOD, note: `${item} has no effect: ${species.name} cannot evolve` };
+    }
+  }
+  return { item, applied: true, df: mod.df || NO_MOD, sd: mod.sd || NO_MOD };
+}
+
+function applyDefMod(stat, mod) {
+  return mod === NO_MOD ? stat : getVendor().pokeRound((stat * mod) / 0x1000);
+}
+
 // maximizeGenericBulk({ defender, fixedSp, budget, capPerStat, physicalWeight, specialWeight })
 //
 // DOWNGRADED STATUS, READ BEFORE USING: this is a rough theoretical estimate
@@ -346,8 +376,14 @@ function rankSpreadsByOverallSurvival({ defender, fixedSp = {}, budget, threats,
 // as a rough starting neighborhood when literally no threat data exists
 // yet; always prefer rankSpreadsByOverallSurvival/findMinimalBulkSpread
 // once any real threat is known, even one.
+//
+// defender.item IS applied (Assault Vest, Eviolite — see DEFENSIVE_ITEM_MODS);
+// the result's `itemModifier` says whether it took effect and why not.
+// defender.ability is NOT: Fur Coat, Marvel Scale and the like are ignored
+// in this mode.
 function maximizeGenericBulk({ defender, fixedSp = {}, budget, capPerStat = DEFAULT_CAP, physicalWeight = 1, specialWeight = 1 }) {
   const species = lookupSpecies(defender.species);
+  const itemMod = resolveItemModifier(defender.item, species);
   const natures = getVendor().NATURES;
   const dfNature = alignmentModFor(defender.nature, 'df', natures);
   const sdNature = alignmentModFor(defender.nature, 'sd', natures);
@@ -366,20 +402,25 @@ function maximizeGenericBulk({ defender, fixedSp = {}, budget, capPerStat = DEFA
         const HP = computeHP(species.bs.hp, hp);
         const Def = computeStat(species.bs.df, df, dfNature);
         const SpD = computeStat(species.bs.sd, sd, sdNature);
+        const effectiveDef = applyDefMod(Def, itemMod.df);
+        const effectiveSpD = applyDefMod(SpD, itemMod.sd);
         // Lower danger = bulkier. This is the quantity Jenkins' derivation
-        // minimizes (physicalWeight/(HP*Def) + specialWeight/(HP*SpD)).
-        const danger = physicalWeight / (HP * Def) + specialWeight / (HP * SpD);
+        // minimizes (physicalWeight/(HP*Def) + specialWeight/(HP*SpD)),
+        // using the item-adjusted Def/SpD the engine actually divides by.
+        const danger = physicalWeight / (HP * effectiveDef) + specialWeight / (HP * effectiveSpD);
+        const row = { hp, df, sd, total: hp + df + sd, HP, Def, SpD, effectiveDef, effectiveSpD };
         if (!best || danger < best.danger) {
-          best = { hp, df, sd, total: hp + df + sd, HP, Def, SpD, danger };
-          tied = [{ hp, df, sd, total: hp + df + sd, HP, Def, SpD }];
+          best = { ...row, danger };
+          tied = [row];
         } else if (danger === best.danger) {
-          tied.push({ hp, df, sd, total: hp + df + sd, HP, Def, SpD });
+          tied.push(row);
         }
       }
     }
   }
 
-  return { winners: tied, best: { ...best } };
+  const { df: _df, sd: _sd, ...itemModifier } = itemMod;
+  return { winners: tied, best: { ...best }, itemModifier };
 }
 
 module.exports = { findMinimalBulkSpread, rankSpreadsByOverallSurvival, maximizeGenericBulk, categoryOf };
